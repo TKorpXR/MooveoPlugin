@@ -1,5 +1,18 @@
 # Changelog — Mooveo SDK
 
+## [1.4.1] — 2026-12-02
+
+### Corrigé
+- **Mooveo Publisher : les jeux écrasaient les réglages des autres.** Le jeu est désormais rangé dans un sous-dossier
+  `build/` du paquet (`GamePackage`). `GlobalSettings.json`, `Import/` et `Export/` étant placés un niveau au-dessus de
+  l'exécutable (`GlobalSettings.AppRoot`), ils tombaient dans le dossier `Games/` commun : lancer un jeu y effaçait les
+  réglages des autres. Un package qui contient déjà `build/` (GraffWall) est repris tel quel.
+- **Mooveo Publisher : « Archive corrompue » à l'installation** avec le launcher 1.1.7. L'empreinte du ZIP est écrite en
+  hexadécimal seul, sans préfixe `sha256:`.
+
+### Migration
+- Republier les jeux publiés avec une version antérieure : leur paquet garde l'ancienne disposition.
+
 ## [1.4.0] — 2026-11-23
 
 ### Ajouté

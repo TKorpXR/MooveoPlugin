@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -754,33 +752,21 @@ namespace Mooveo.Editor
                 Directory.CreateDirectory(artifactsDir);
                 var zipName = $"{gameId}.zip";
                 var zipPath = Path.Combine(artifactsDir, zipName);
-                if (File.Exists(zipPath)) File.Delete(zipPath);
-                ZipFile.CreateFromDirectory(buildDir, zipPath, System.IO.Compression.CompressionLevel.Optimal, includeBaseDirectory: false);
 
-                publishProgress = 0.2f;
-                publishProgressText = "Calcul des checksums…";
-                SetStatus(publishProgressText, MessageType.Info);
-                EditorUtility.DisplayProgressBar("Publication de " + gameId, publishProgressText, publishProgress);
-
-                var zipChecksum = "sha256:" + Sha256OfFile(zipPath);
-
-                var fileList = new List<Dictionary<string, object>>();
-                var files = Directory.GetFiles(buildDir, "*", SearchOption.AllDirectories);
-                for (int i = 0; i < files.Length; i++)
+                // Jeu rangé dans build/ : ses réglages restent dans son propre dossier (cf. GamePackage).
+                var package = GamePackage.Create(buildDir, launchExe, zipPath, (done, file) =>
                 {
-                    var f = files[i];
-                    var rel = f.Substring(buildDir.Length + 1).Replace('\\', '/');
-                    fileList.Add(new Dictionary<string, object>
-                    {
-                        { "path", rel },
-                        { "hash", "sha256:" + Sha256OfFile(f) },
-                        { "size", new FileInfo(f).Length },
-                    });
-
-                    publishProgress = 0.2f + 0.1f * ((float)(i + 1) / files.Length);
-                    publishProgressText = $"Calcul des checksums ({i + 1}/{files.Length})…";
+                    publishProgress = 0.05f + 0.3f * done;
+                    publishProgressText = $"Création du ZIP ({done:P0})…";
                     EditorUtility.DisplayProgressBar("Publication de " + gameId, publishProgressText, publishProgress);
-                }
+                });
+
+                var fileList = package.Files.Select(f => new Dictionary<string, object>
+                {
+                    { "path", f.Path },
+                    { "hash", "sha256:" + f.Sha256 },
+                    { "size", f.Size },
+                }).ToList();
 
                 publishProgress = 0.35f;
                 publishProgressText = "Upload du ZIP…";
@@ -813,8 +799,8 @@ namespace Mooveo.Editor
                     { "version", version },
                     { "published_at", DateTime.UtcNow.ToString("o") },
                     { "download_url", zipUrl },
-                    { "checksum", zipChecksum },
-                    { "launch_exe", launchExe },
+                    { "checksum", package.Checksum },
+                    { "launch_exe", package.LaunchExe },
                     { "files", fileList },
                     { "dependencies", new List<object>() },
                     { "min_launcher_version", DEFAULT_MIN_LAUNCHER_VERSION },
@@ -974,13 +960,6 @@ namespace Mooveo.Editor
             statusMessage = msg;
             statusType = type;
             Repaint();
-        }
-
-        private static string Sha256OfFile(string path)
-        {
-            using var sha = SHA256.Create();
-            using var s = File.OpenRead(path);
-            return BitConverter.ToString(sha.ComputeHash(s)).Replace("-", "").ToLowerInvariant();
         }
 
         private static string GuessContentType(string path)
