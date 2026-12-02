@@ -23,7 +23,7 @@ public static class HardwareProfilePicker
     /// </summary>
     public static IEnumerator ShowIfNeeded(System.Func<VisualElement> resolveOverlay, System.Action onDone)
     {
-        if (HardwareProfiles.HasPersistedChoice)
+        if (MooveoSession.Active || HardwareProfiles.HasPersistedChoice)
         {
             onDone?.Invoke();
             yield break;
@@ -84,6 +84,13 @@ public static class HardwareProfilePicker
                                              string message = null)
     {
         if (overlay == null) yield break;
+
+        if (MooveoSession.Active)
+        {
+            MooveoGameHooks.ShowToast("Matériel", "Le matériel de suivi se choisit dans les paramètres de Mooveo.",
+                                      UIToast.Kind.Warning);
+            yield break;
+        }
 
         HardwareProfileData current = HardwareProfiles.Current;
         var options = new List<string>();

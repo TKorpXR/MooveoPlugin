@@ -803,7 +803,10 @@ namespace Mooveo.Editor
                     { "launch_exe", package.LaunchExe },
                     { "files", fileList },
                     { "dependencies", new List<object>() },
-                    { "min_launcher_version", DEFAULT_MIN_LAUNCHER_VERSION },
+                    // Jeu passé sous Mooveo : refuserait de démarrer avec un launcher plus ancien.
+                    { "min_launcher_version", File.Exists(Path.Combine(buildDir, MooveoGameRequirements.FileName))
+                        ? MooveoGameRequirements.MinLauncherVersion
+                        : DEFAULT_MIN_LAUNCHER_VERSION },
                 };
                 var manifestPath = Path.Combine(artifactsDir, "manifest.json");
                 File.WriteAllText(manifestPath, Newtonsoft.Json.JsonConvert.SerializeObject(manifest), new UTF8Encoding(false));

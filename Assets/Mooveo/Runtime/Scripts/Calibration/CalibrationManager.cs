@@ -323,12 +323,31 @@ public class CalibrationManager : MonoBehaviour
 
     private void Start()
     {
+        // Lancé par Mooveo : matériel vérifié et écran calibré avant le démarrage. La scène n'est
+        // chargée que pour ses objets persistants (GlobalSettings), on passe directement au jeu.
+        if (MooveoSession.Active)
+        {
+            EnterGameDirectly();
+            return;
+        }
+
         GlobalSettings.Core.GlobalSettings.Instance.DeltaPrecisionCalibration.Bind(f => _deltaPrecisionDistance = f);
         _player = Camera.main?.transform;
         GlobalSettings.Core.GlobalSettings.MainCamera = _camera;
         ScanAndSpawnTesters();
         Init();
         StartCoroutine(AddHardwareProfileButtonRoutine());
+    }
+
+    /// <summary>
+    /// Charge la scène du jeu sans montrer la calibration : ses panneaux sont éteints avant la
+    /// première image, la scène suivante n'arrivant qu'à l'image d'après.
+    /// </summary>
+    private void EnterGameDirectly()
+    {
+        foreach (UIDocument document in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+            document.enabled = false;
+        SceneManager.LoadScene(_sceneName);
     }
 
     /// <summary>

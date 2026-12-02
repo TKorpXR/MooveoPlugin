@@ -348,6 +348,12 @@ public static class HardwareProfiles
     /// </summary>
     private static HardwareProfile ReadConfigured(out bool storeReady)
     {
+        // Lancé par Mooveo : le matériel choisi dans l'application fait foi, sans rien mémoriser ici.
+        if (MooveoSession.Active)
+        {
+            storeReady = true;
+            return MooveoSession.Hardware;
+        }
 #if UNITY_EDITOR
         storeReady = true;
         return TryReadPersisted(out HardwareProfile chosen) ? chosen : Default.Id;

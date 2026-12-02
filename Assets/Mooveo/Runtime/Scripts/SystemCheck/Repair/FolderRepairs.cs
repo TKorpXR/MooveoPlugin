@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 
 /// <summary>
 /// Dossier introuvable, ou inscriptible nulle part : chercher, proposer, laisser choisir, ou créer.
@@ -15,7 +16,7 @@ using System.Linq;
 /// chaque chargement de GlobalSettings : une réparation de ces deux réglages ne survit pas à un
 /// relancement en éditeur. En build, si.
 /// </summary>
-public sealed class MissingFolderRepair : ICheckRepair
+public sealed class MissingFolderRepair : ICheckRepair, IDescribedRepair
 {
     private enum Choice { Use, Widen, Pick, Create }
 
@@ -47,6 +48,13 @@ public sealed class MissingFolderRepair : ICheckRepair
 
     public string Label => _pickOnly ? $"Choisir un autre dossier {_label}" : $"Retrouver le dossier {_label}";
     public bool Unattended => false;
+
+    public JObject Describe() => new JObject
+    {
+        ["type"] = "folder",
+        ["label"] = Label,
+        ["folder"] = RepairDescription.Folder(_label, _setting, _configured, _names, _extensions, _extraRoots, _pickOnly)
+    };
 
     public IEnumerator Attempt(RepairContext ctx)
     {
@@ -182,7 +190,7 @@ public sealed class MissingFolderRepair : ICheckRepair
 /// Dossier dont le chemin n'est PAS un réglage (déduit d'un autre) : seule la création a un sens.
 /// Sans question — créer un dossier vide à l'endroit attendu ne peut rien casser.
 /// </summary>
-public sealed class CreateFolderRepair : ICheckRepair
+public sealed class CreateFolderRepair : ICheckRepair, IDescribedRepair
 {
     private readonly string _label;
     private readonly string _path;
@@ -195,6 +203,8 @@ public sealed class CreateFolderRepair : ICheckRepair
 
     public string Label => $"Créer le dossier {_label}";
     public bool Unattended => true;
+
+    public JObject Describe() => new JObject { ["type"] = "create_folder", ["label"] = Label, ["path"] = _path };
 
     public IEnumerator Attempt(RepairContext ctx)
     {

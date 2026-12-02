@@ -11,7 +11,7 @@ using UnityEngine.Scripting;
 /// tracker pour faire son office, donc elle attend.
 /// </summary>
 [Preserve]
-public class DevicesCheck : SyncSystemCheck
+public class DevicesCheck : SyncSystemCheck, ICheckedByMooveo
 {
     public override string Category => CheckCategory.Hardware;
     public override string Name => "Périphériques de jeu";
@@ -85,7 +85,7 @@ public class SceneRigCheck : SyncSystemCheck
 /// ceux de <c>CalibrationManager.DoesNeedCalibration</c> : au moins trois points, distincts.
 /// </summary>
 [Preserve]
-public class CalibrationCheck : SyncSystemCheck
+public class CalibrationCheck : SyncSystemCheck, ICheckedByMooveo
 {
     private const float MinimumPointDistance = 0.025f;
 

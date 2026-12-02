@@ -28,7 +28,7 @@ public static class ProcessChecks
 /// fermé donnaient donc le même verdict, alors que les remèdes n'ont rien à voir.
 /// </summary>
 [Preserve]
-public class HotFolderInstalledCheck : SyncSystemCheck, ISoftwareCheck
+public class HotFolderInstalledCheck : SyncSystemCheck, ISoftwareCheck, ICheckedByMooveo
 {
     public MooveoSoftware Software => MooveoSoftware.HotFolderPrint;
     public override string Category => CheckCategory.ThirdParty;
@@ -116,7 +116,7 @@ public class BannerTemplatesCheck : SyncSystemCheck, ISoftwareCheck
 }
 
 [Preserve]
-public class EosUtilityCheck : SyncSystemCheck, ISoftwareCheck
+public class EosUtilityCheck : SyncSystemCheck, ISoftwareCheck, ICheckedByMooveo
 {
     public MooveoSoftware Software => MooveoSoftware.EosUtility;
     public override string Category => CheckCategory.ThirdParty;
@@ -152,7 +152,7 @@ public class EosUtilityCheck : SyncSystemCheck, ISoftwareCheck
 }
 
 [Preserve]
-public class SteamVrCheck : SyncSystemCheck, ISoftwareCheck
+public class SteamVrCheck : SyncSystemCheck, ISoftwareCheck, ICheckedByMooveo
 {
     public MooveoSoftware Software => MooveoSoftware.SteamVR;
     public override string Category => CheckCategory.ThirdParty;
@@ -192,7 +192,7 @@ public class SteamVrCheck : SyncSystemCheck, ISoftwareCheck
 /// VISIBLE un échec de cette correction (droits, SteamVR impossible à fermer) et propose de la refaire.
 /// </summary>
 [Preserve]
-public class SteamVrConfigCheck : SyncSystemCheck, ISoftwareCheck
+public class SteamVrConfigCheck : SyncSystemCheck, ISoftwareCheck, ICheckedByMooveo
 {
     public MooveoSoftware Software => MooveoSoftware.SteamVR;
     public override string Category => CheckCategory.ThirdParty;

@@ -171,7 +171,21 @@ public class SystemCheckRunner : MonoBehaviour
     private IEnumerator RunOne(ISystemCheck check, int index, float floor)
     {
         CheckReport report = new CheckReport { Category = check.Category, Name = check.Name, Index = index };
+        yield return Execute(check, report);
 
+        // Rythme d'affichage : on complète jusqu'au plancher si la vérification a été instantanée.
+        float missing = floor - report.Seconds;
+        if (missing > 0f) yield return new WaitForSecondsRealtime(missing);
+
+        SystemStatus.Add(report);
+    }
+
+    /// <summary>
+    /// Exécute une vérification et remplit <paramref name="report"/>. Exception et dépassement de délai
+    /// deviennent des avertissements : le rapport porte TOUJOURS un verdict.
+    /// </summary>
+    internal static IEnumerator Execute(ISystemCheck check, CheckReport report)
+    {
         CheckResult result = null;
         Exception failure = null;
         float start = Time.realtimeSinceStartup;
@@ -201,10 +215,6 @@ public class SystemCheckRunner : MonoBehaviour
 
         report.Seconds = Time.realtimeSinceStartup - start;
 
-        // Rythme d'affichage : on complète jusqu'au plancher si la vérification a été instantanée.
-        float remaining = floor - report.Seconds;
-        if (remaining > 0f) yield return new WaitForSecondsRealtime(remaining);
-
         if (failure != null)
         {
             report.Error = failure.Message;
@@ -224,8 +234,6 @@ public class SystemCheckRunner : MonoBehaviour
         {
             report.Result = result;
         }
-
-        SystemStatus.Add(report);
     }
 
     /// <summary>
@@ -292,7 +300,8 @@ public class SystemCheckRunner : MonoBehaviour
         }
     }
 
-    private static List<ISystemCheck> Discover()
+    /// <summary>Toutes les vérifications codées, du SDK et du jeu, dans l'ordre d'affichage.</summary>
+    public static List<ISystemCheck> Discover()
     {
         if (_checks != null) return _checks;
 

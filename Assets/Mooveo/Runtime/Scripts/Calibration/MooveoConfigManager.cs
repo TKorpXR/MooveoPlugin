@@ -35,7 +35,7 @@ public static class MooveoConfigManager
     /// Verifie si le fichier de calibration existe (et donc qu'une calibration a déjà été faite)
     /// </summary>
     /// <returns>true si le fichier est trouvé, false si il n'existe pas a cet endroit</returns>
-    public static bool Exists() => File.Exists(FilePath);
+    public static bool Exists() => MooveoSession.Active ? MooveoSession.HasCalibration : File.Exists(FilePath);
 
     /// <summary>
     /// Sauvegarde la calibration au format .json
@@ -44,6 +44,11 @@ public static class MooveoConfigManager
     public static void Save(MooveoConfig config)
     {
         if (MouseTestActive) return;
+        if (MooveoSession.Active)
+        {
+            Debug.LogWarning("CALIBRATION : non enregistrée, l'écran se calibre dans Mooveo.");
+            return;
+        }
         // Le fichier ne porte JAMAIS plus de trois points, quel que soit l'appelant ou l'état de
         // la calibration : ses lecteurs n'en savent pas lire davantage (cf. MooveoConfig).
         config.ReduceToThreePoints();
@@ -61,6 +66,7 @@ public static class MooveoConfigManager
     public static MooveoConfig Load()
     {
         if (MouseTestActive) return MouseTestConfig();
+        if (MooveoSession.Active) return MooveoSession.Calibration();
         if (!Exists()) return new MooveoConfig();
 
         string json = File.ReadAllText(FilePath);

@@ -1,5 +1,35 @@
 # Changelog — Mooveo SDK
 
+## [1.5.0] — 2026-12-02
+
+### Ajouté
+- **Vérifications et calibration dans l'application Mooveo** (`Runtime/Scripts/Session`), au lieu de l'écran de départ de
+  chaque jeu. Opt-in : un jeu y passe en créant ses exigences, menu **Mooveo/Exigences du jeu…**
+  (`MooveoGameRequirements`, dans un dossier `Resources`). Chaque vérification y est obligatoire (bloque), facultative
+  (avertit) ou non utilisée :
+  - **fournies** : matériel, SteamVR et sa configuration, casque, périphériques, calibration, fichier de réglages, dossier
+    d'export, espace disque, HotFolderPrint, EOS Utility ;
+  - **déclarées sans code** : un logiciel ou un dossier, dans l'inspecteur ;
+  - **codées** : une classe dérivée de `SyncSystemCheck`, trouvée automatiquement (bouton « Coder une nouvelle
+    vérification… »). Le jeu l'évalue et transmet son verdict.
+- **Liste donnée au lancement** (`MooveoCheckExport`) : Mooveo démarre d'abord le jeu avec
+  `-batchmode -nographics -mooveo-checks=<fichier>`. Il écrit la liste en JSON, avec les vrais réglages du poste, et se ferme,
+  sans SteamVR ni scène de jeu. `mooveo.json`, écrit par le build à côté de l'exécutable, dit que le jeu sait le faire.
+- **« Résoudre » dans Mooveo** : les réparations implémentent `IDescribedRepair` (dossier, logiciel, lancement, création) et
+  Mooveo les joue ; celles qui ne posent aucune question (`ActionRepair`) sont jouées par le jeu, à la demande de Mooveo
+  (`-mooveo-repair=`). Une réparation maison qui pose des questions doit implémenter `IDescribedRepair`.
+- Mooveo lance ensuite le jeu avec `-mooveo-session=<fichier>` (`MooveoSession`) : matériel, écran et calibration.
+  `HardwareProfiles.Current` et `MooveoConfigManager.Load` / `Exists` répondent avec ces valeurs : rien à changer dans le jeu.
+  `CalibrationManager` charge directement la scène du jeu. Seules les vérifications de portée `CheckScope.Game` restent jouées
+  dans le jeu.
+- Lancé sans Mooveo, un build refuse de démarrer, avant SteamVR (`MooveoLaunchGuard`). L'éditeur et les Development Builds
+  gardent l'écran de calibration.
+- Mooveo Publisher annonce la version minimale de Mooveo pour ces jeux.
+
+### Migration
+- Sans exigences, rien ne change. Avec : distribuer Mooveo 1.2.0 AVANT le jeu.
+- La scène de calibration reste la première du build : elle porte les objets persistants (`GlobalSettings`).
+
 ## [1.4.1] — 2026-12-02
 
 ### Corrigé

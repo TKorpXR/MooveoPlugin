@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -234,7 +235,7 @@ public static class SoftwareSearch
 /// chemin enregistré, le logiciel est LANCÉ dans la foulée — c'est ce qu'attend l'opérateur, et la
 /// vérification suivante ne lui demandera pas un second geste.
 /// </summary>
-public sealed class MissingSoftwareRepair : ICheckRepair
+public sealed class MissingSoftwareRepair : ICheckRepair, IDescribedRepair
 {
     private enum Choice { Use, Widen, Pick, Install }
 
@@ -249,6 +250,13 @@ public sealed class MissingSoftwareRepair : ICheckRepair
 
     public string Label => $"Retrouver {_software.Name}";
     public bool Unattended => false;
+
+    public JObject Describe() => new JObject
+    {
+        ["type"] = "software",
+        ["label"] = Label,
+        ["software"] = RepairDescription.Software(_software, SettingsAccess.Get)
+    };
 
     public IEnumerator Attempt(RepairContext ctx)
     {
@@ -359,7 +367,7 @@ public sealed class MissingSoftwareRepair : ICheckRepair
 }
 
 /// <summary>Logiciel installé mais fermé : le lancer, et attendre qu'il apparaisse.</summary>
-public sealed class LaunchSoftwareRepair : ICheckRepair
+public sealed class LaunchSoftwareRepair : ICheckRepair, IDescribedRepair
 {
     /// <summary>Temps laissé au processus pour apparaître. SteamVR est lent à démarrer.</summary>
     private const float StartupSeconds = 15f;
@@ -370,6 +378,13 @@ public sealed class LaunchSoftwareRepair : ICheckRepair
 
     public string Label => $"Lancer {_software.Name}";
     public bool Unattended => true;
+
+    public JObject Describe() => new JObject
+    {
+        ["type"] = "launch",
+        ["label"] = Label,
+        ["software"] = RepairDescription.Software(_software, SettingsAccess.Get)
+    };
 
     public IEnumerator Attempt(RepairContext ctx) => Launch(ctx, _software);
 

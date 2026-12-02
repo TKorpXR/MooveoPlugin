@@ -63,7 +63,14 @@ public static class MooveoSoftwareChecks
     public static bool IsEnabled(MooveoSoftware software)
         => software != MooveoSoftware.None && (Enabled & software) == software;
 
-    /// <summary>Faux pour une vérification de logiciel du SDK dont le logiciel n'est pas activé.</summary>
+    /// <summary>
+    /// Faux pour une vérification de logiciel du SDK dont le logiciel n'est pas activé, et pour tout ce
+    /// que l'application Mooveo a vérifié avant de lancer le jeu : il ne reste alors que les
+    /// vérifications qui ont besoin d'une scène de jeu (<see cref="CheckScope.Game"/> seul).
+    /// </summary>
     public static bool Allows(ISystemCheck check)
-        => !(check is ISoftwareCheck software) || IsEnabled(software.Software);
+    {
+        if (MooveoSession.Active && (check is ICheckedByMooveo || (check.Scope & CheckScope.Calibration) != 0)) return false;
+        return !(check is ISoftwareCheck software) || IsEnabled(software.Software);
+    }
 }

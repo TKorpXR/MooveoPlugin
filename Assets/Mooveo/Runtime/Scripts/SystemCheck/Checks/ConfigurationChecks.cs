@@ -68,7 +68,7 @@ public static class PathChecks
 /// suivant — sans que rien ne le dise.
 /// </summary>
 [Preserve]
-public class SettingsFileCheck : SyncSystemCheck
+public class SettingsFileCheck : SyncSystemCheck, ICheckedByMooveo
 {
     public override string Category => CheckCategory.Configuration;
     public override string Name => "Fichier de réglages";
@@ -103,7 +103,7 @@ public class SettingsFileCheck : SyncSystemCheck
 }
 
 [Preserve]
-public class ExportPathCheck : SyncSystemCheck
+public class ExportPathCheck : SyncSystemCheck, ICheckedByMooveo
 {
     public override string Category => CheckCategory.Configuration;
     public override string Name => "Dossier d'export";
@@ -129,7 +129,7 @@ public class ExportPathCheck : SyncSystemCheck
 }
 
 [Preserve]
-public class PrintPathCheck : SyncSystemCheck, ISoftwareCheck
+public class PrintPathCheck : SyncSystemCheck, ISoftwareCheck, ICheckedByMooveo
 {
     public MooveoSoftware Software => MooveoSoftware.HotFolderPrint;
     public override string Category => CheckCategory.Configuration;
@@ -163,7 +163,7 @@ public class PrintPathCheck : SyncSystemCheck, ISoftwareCheck
 /// client attend sa photo.
 /// </summary>
 [Preserve]
-public class DiskSpaceCheck : SyncSystemCheck
+public class DiskSpaceCheck : SyncSystemCheck, ICheckedByMooveo
 {
     /// <summary>En dessous, une session d'animation ne tient pas.</summary>
     private const long MinimumFreeBytes = 500L * 1024L * 1024L;

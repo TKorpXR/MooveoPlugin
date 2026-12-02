@@ -39,6 +39,11 @@ public static class SteamVRBootstrap
         // CI et tests : ne JAMAIS fermer ni reconfigurer le SteamVR de la machine qui les exécute.
         if (Application.isBatchMode) return;
 
+        // Inutile de toucher à SteamVR si le jeu refuse de démarrer.
+        MooveoLaunchGuard.EnsureLaunchedByMooveo();
+        // Mooveo a configuré et démarré SteamVR : le jeu ne le ferme ni ne le reconfigure.
+        if (MooveoSession.Active) return;
+
         if (!HardwareProfiles.HasPersistedChoice)
         {
             Debug.Log("[SteamVRBootstrap] Aucun matériel choisi sur ce poste : configuration SteamVR laissée en l'état.");
@@ -63,7 +68,7 @@ public static class SteamVRBootstrap
     /// </summary>
     public static void EnsureBeforeLaunch()
     {
-        if (!HardwareProfiles.HasPersistedChoice) return;
+        if (MooveoSession.Active || !HardwareProfiles.HasPersistedChoice) return;
         SteamVRConfig.Result result = EnsureForCurrentProfile(allowClose: false);
         if (!result.Ok) Debug.LogWarning($"[SteamVRBootstrap] Lancement de SteamVR malgré : {result.Message}");
     }

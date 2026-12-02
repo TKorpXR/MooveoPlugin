@@ -6,7 +6,7 @@ using UnityEngine.Scripting;
 /// que le profil n'est pas celui de production ; muet sinon.
 /// </summary>
 [Preserve]
-public class HardwareProfileCheck : SyncSystemCheck
+public class HardwareProfileCheck : SyncSystemCheck, ICheckedByMooveo
 {
     public override string Category => CheckCategory.Configuration;
     public override string Name => "Profil matériel";
