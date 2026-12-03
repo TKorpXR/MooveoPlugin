@@ -36,65 +36,81 @@ public class GlobalSettings : MonoBehaviour
     public static float ScreenRatio = 0f;
     public static Camera MainCamera;
 
-    [Header("General Settings")]
+    [Header("Général")]
 
     [Tooltip("Indique si le mode headless est actif (sans casque => implique de n'avoir que des Tracker)")]
+    [MooveoSetting("Sans casque (headless)")]
     public ObservableSetting<bool> Headless = new ObservableSetting<bool>() { Value = false };
 
     [Tooltip("Indique si le mode Admin est actif (Simulateur Souris/Clavier sans casque VR)")]
+    [MooveoSetting("Mode admin (souris et clavier)")]
     public ObservableSetting<bool> Admin = new ObservableSetting<bool>() { Value = false };
 
     [Tooltip("Matériel de suivi choisi sur ce poste (nom d'un HardwareProfile). VIDE = jamais choisi : " +
              "le choix est proposé au lancement. Lu et écrit par HardwareProfiles, EN BUILD SEULEMENT — " +
              "en éditeur ce fichier est versionné et sert de source au package client.")]
+    [MooveoHidden]
     public ObservableSetting<string> TrackingHardware = new ObservableSetting<string>() { Value = "" };
 
     [Header("Calibration")]
 
     [Tooltip("Distance a ne pas depasser entre l'averagePos et la currentPos durant la phase de calibration (en mètres))")]
+    [MooveoSetting("Stabilité exigée à la calibration", Min = 0.005, Max = 0.2, Step = 0.005, Unit = "m")]
     public ObservableSetting<float> DeltaPrecisionCalibration = new ObservableSetting<float>() { Value = 0.05f };
 
     [Tooltip(
         "Seuil de tolérance (en % de la largeur du mur) pour accepter que les points forment une ligne droite exclusive. Une valeur de 0.05 équivaut à un niveau de tolérance de 5%.")]
     [Range(0f, 1f)]
     [SerializeField]
+    [MooveoHidden]
     private float LinearityThresholdEditor = 0.05f;
 
     [Tooltip(
         "Seuil de tolérance (en % de la largeur du mur) pour accepter que l'espacement entre Gauche->Centre et Centre->Droite soit symétrique. Une valeur de 0.05 équivaut à 5% de tolérance.")]
     [Range(0f, 1f)]
     [SerializeField]
+    [MooveoHidden]
     private float SymmetryThresholdEditor = 0.15f;
 
+    [MooveoSetting("Tolérance d'alignement des points", Help = "Écart à la ligne droite accepté, en part de la largeur du mur (0,05 = 5 %).", Min = 0, Max = 1, Step = 0.01)]
     [HideInInspector] public ObservableSetting<float> LinearityThreshold = new ObservableSetting<float>() { Value = 0.05f };
+    [MooveoSetting("Tolérance de symétrie des points", Help = "Écart accepté entre gauche-centre et centre-droite (0,05 = 5 %).", Min = 0, Max = 1, Step = 0.01)]
     [HideInInspector] public ObservableSetting<float> SymmetryThreshold = new ObservableSetting<float>() { Value = 0.05f };
 
     [Header("Curseur")]
 
     [Tooltip("Facteur d'échelle appliqué au curseur dans la scène (réticule de visée).")]
+    [MooveoSetting("Taille du curseur", Min = 0.1, Max = 10, Step = 0.1)]
     public ObservableSetting<float> CursorFactorScale = new ObservableSetting<float>() { Value = 1.4f };
 
     [Tooltip("Seuil a depassé pour considérer que le cursor est en mode 'dragging'")]
+    [MooveoSetting("Seuil de glissement du curseur", Min = 0, Max = 500, Step = 1)]
     public ObservableSetting<float> DragThreshold = new ObservableSetting<float>() { Value = 6f };
 
     [Tooltip("Rayon du curseur au plus PRÈS de la surface (calibration et jeu).")]
+    [MooveoSetting("Rayon du curseur au plus près", Min = 0, Max = 1, Step = 0.0005)]
     public ObservableSetting<float> PaintingRadiusMIN = new ObservableSetting<float>() { Value = 0.0025f };
     [Tooltip("Rayon du curseur au plus LOIN de la surface (calibration et jeu).")]
+    [MooveoSetting("Rayon du curseur au plus loin", Min = 0, Max = 2, Step = 0.005)]
     public ObservableSetting<float> PaintingRadiusMAX = new ObservableSetting<float>() { Value = 0.15f };
 
     [Header("Dossiers")]
 
     [Tooltip("Dossier d'export. Vide = <racine>/Export/save.")]
+    [MooveoSetting("Dossier d'export")]
     public ObservableSetting<string> DefaultExportPath = new ObservableSetting<string>() { Value = "" };
 
     [Tooltip("Dossier des journaux d'erreurs. Vide = Export/Logs.")]
+    [MooveoSetting("Dossier des journaux d'erreurs")]
     public ObservableSetting<string> LogsPath = new ObservableSetting<string>() { Value = "" };
 
     [Tooltip("Chemin d'accès des photos de l'appareil photo")]
+    [MooveoSetting("Dossier des photos de l'appareil")]
     public ObservableSetting<string> CameraPicturesPath = new ObservableSetting<string>() { Value = "" };
 
     [Header("Impression (HotFolderPrint)")]
 
+    [MooveoSetting("Dossier d'impression HotFolderPrint")]
     public ObservableSetting<string> DefaultPrintPath = new ObservableSetting<string>()
         { Value = "C:/DNP/HotFolderPrint/Prints/s4x6/DS620" };
 
@@ -102,18 +118,24 @@ public class GlobalSettings : MonoBehaviour
     // bordure est un identifiant généré par HotFolder à l'import, différent sur chaque poste. Une
     // valeur en dur ici ne vaudrait que pour la machine qui l'a écrite.
     [Tooltip("Détecté automatiquement — dossier des bordures de HotFolderPrint")]
+    [MooveoSetting("Dossier des bordures", ReadOnly = true)]
     public ObservableSetting<string> DNPBannerPath = new ObservableSetting<string>() { Value = "" };
     [Tooltip("Détecté automatiquement — nom du fichier de bordure paysage")]
+    [MooveoSetting("Bordure paysage", ReadOnly = true)]
     public ObservableSetting<string> DNPBannerFileName_Landscape = new ObservableSetting<string>() { Value = "" };
     [Tooltip("Détecté automatiquement — nom du fichier de bordure portrait")]
+    [MooveoSetting("Bordure portrait", ReadOnly = true)]
     public ObservableSetting<string> DNPBannerFileName_Portrait = new ObservableSetting<string>() { Value = "" };
 
     [Header("Logiciels tiers")]
 
+    [MooveoSetting("HotFolderPrint")]
     public ObservableSetting<string> HotFolderEXEPath = new ObservableSetting<string>()
         { Value = "C:/DNP/HotFolderPrint/HotFolderPrint.exe" };
+    [MooveoSetting("SteamVR")]
     public ObservableSetting<string> SteamVREXEPath = new ObservableSetting<string>()
         { Value = "C:/Program Files (x86)/Steam/steamapps/common/SteamVR/bin/win64/vrstartup.exe" };
+    [MooveoSetting("EOS Utility")]
     public ObservableSetting<string> EosUtilityEXEPath = new ObservableSetting<string>()
         { Value = "C:/Program Files (x86)/Canon/EOS Utility/EOS Utility.exe" };
 

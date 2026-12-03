@@ -1,5 +1,19 @@
 # Changelog — Mooveo SDK
 
+## [1.6.0] — 2026-12-03
+
+### Ajouté
+- **Réglages des jeux dans l'application Mooveo** (`Runtime/Scripts/Settings`). Chaque build écrit à côté de
+  l'exécutable `mooveo-settings.json`, la liste de tout ce qui se règle : Mooveo l'affiche dès le téléchargement.
+  - **GlobalSettings et ses classes dérivées** : rien à déclarer. Titre du `[Header]`, aide du `[Tooltip]`, bornes du
+    `[Range]` ; `[MooveoSetting]` précise libellé, bornes ou lecture seule, `[MooveoHidden]` cache un champ.
+    Types : booléen, nombre, enum, texte, dossier, fichier, exécutable, objet et liste.
+  - **Réglages rangés ailleurs** (PlayerPrefs, fichier maison) : une classe dérivée de `MooveoGameSettings`, trouvée
+    automatiquement. Mooveo demande une valeur par `MooveoSettings.json` ; le jeu l'applique au lancement et y tient
+    à jour les valeurs en vigueur.
+- Menu **Mooveo/Réglages exposés à Mooveo…** ; Mooveo Publisher indique combien de réglages porte le build.
+- Un build plus ancien reste jouable, sans écran de réglages.
+
 ## [1.5.0] — 2026-12-02
 
 ### Ajouté

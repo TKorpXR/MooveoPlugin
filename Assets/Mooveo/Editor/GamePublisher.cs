@@ -497,6 +497,10 @@ namespace Mooveo.Editor
                 {
                     EditorGUILayout.HelpBox("Termine d'abord les étapes 1 → 3.", MessageType.Info);
                 }
+                else
+                {
+                    DrawExposedSettings();
+                }
 
                 if (GUILayout.Button("Packager, uploader & publier", GUILayout.Height(28)))
                 {
@@ -510,6 +514,30 @@ namespace Mooveo.Editor
                     EditorGUI.ProgressBar(rect, publishProgress, publishProgressText);
                 }
             }
+        }
+
+        private double _settingsReadAt;
+        private string _settingsReadFrom;
+        private int _settingsCount = -1;
+
+        /// <summary>Ce que Mooveo pourra régler : la liste voyage dans le paquet, écrite par le build.</summary>
+        private void DrawExposedSettings()
+        {
+            string folder = Path.GetDirectoryName(Path.Combine(buildDir, launchExe));
+            // Relu au plus une fois par seconde : OnGUI est appelé en continu.
+            if (_settingsReadFrom != folder || EditorApplication.timeSinceStartup - _settingsReadAt > 1)
+            {
+                _settingsReadAt = EditorApplication.timeSinceStartup;
+                _settingsReadFrom = folder;
+                _settingsCount = MooveoSettingsBuild.CountIn(folder);
+            }
+
+            if (_settingsCount < 0)
+                EditorGUILayout.HelpBox(
+                    "Ce build n'annonce aucun réglage : Mooveo ne proposera pas l'écran « Réglages ». " +
+                    "Refais le build (étape 3) avec cette version du SDK.", MessageType.Warning);
+            else
+                EditorGUILayout.HelpBox($"{_settingsCount} réglages de ce build seront modifiables dans Mooveo.", MessageType.Info);
         }
 
         // -------------------------------------------------------------------
